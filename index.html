@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Выбор случайной буквы</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+    body {
+      height:100vh; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff;
+    }
+
+    .container {
+      text-align:center; padding:40px; border-radius:24px;
+      background:rgba(255,255,255,0.05);
+      backdrop-filter:blur(20px);
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    h1 { font-weight:300; margin-bottom:20px; letter-spacing:2px; }
+
+    .letter {
+      font-size:120px; font-weight:600; margin:30px 0;
+      transition:transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .spin { transform: rotate(360deg); }
+    .jump { transform: translateY(-20px) scale(1.1); }
+
+    button, select {
+      padding:12px 20px; border:none; border-radius:999px;
+      background:#3b82f6; color:white; font-size:14px;
+      cursor:pointer; margin:5px; transition:all 0.3s ease;
+    }
+
+    button:hover, select:hover { background:#2563eb; transform:translateY(-2px); }
+    button:active { transform:scale(0.95); }
+
+    .hint { margin-top:20px; font-size:12px; opacity:0.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Случайная буква</h1>
+
+    <select id="mode">
+      <option value="random">Случайная прокрутка</option>
+      <option value="wheel">Колесо</option>
+      <option value="shuffle">Перемешивание</option>
+    </select>
+
+    <div id="letter" class="letter">A</div>
+
+    <button onclick="pickLetter()">Сгенерировать</button>
+
+    <div class="hint">67</div>
+  </div>
+
+  <script>
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    const FORCED_LETTER = 'G';
+
+    function pickLetter() {
+      const el = document.getElementById('letter');
+      const mode = document.getElementById('mode').value;
+
+      if (mode === 'random') randomMode(el);
+      if (mode === 'wheel') wheelMode(el);
+      if (mode === 'shuffle') shuffleMode(el);
+    }
+
+    function finish(el) {
+      el.textContent = FORCED_LETTER;
+      el.classList.add('jump');
+      setTimeout(()=>el.classList.remove('jump'),300);
+    }
+
+    // 1. Случайная прокрутка (улучшенная)
+    function randomMode(el) {
+      let count = 0;
+      function loop() {
+        el.textContent = letters[Math.floor(Math.random()*letters.length)];
+        el.classList.add('spin');
+        setTimeout(()=>el.classList.remove('spin'),150);
+
+        count++;
+        if (count < 15) {
+          setTimeout(loop, 60);
+        } else finish(el);
+      }
+      loop();
+    }
+
+    // 2. Колесо (реальное замедление)
+    function wheelMode(el) {
+      let i = 0;
+      let speed = 20;
+
+      function loop() {
+        el.textContent = letters[i % letters.length];
+        i++;
+
+        el.style.transform = `rotate(${i*15}deg)`;
+
+        speed += 8; // замедление
+
+        if (speed < 200) {
+          setTimeout(loop, speed);
+        } else {
+          el.style.transform = '';
+          finish(el);
+        }
+      }
+      loop();
+    }
+
+    // 3. Перемешивание (хаос → замедление)
+    function shuffleMode(el) {
+      let speed = 20;
+      let steps = 0;
+
+      function loop() {
+        el.textContent = letters[Math.floor(Math.random()*letters.length)];
+        el.style.opacity = Math.random();
+
+        speed += 10;
+        steps++;
+
+        if (steps < 20) {
+          setTimeout(loop, speed);
+        } else {
+          el.style.opacity = 1;
+          finish(el);
+        }
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>
